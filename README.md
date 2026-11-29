@@ -6,7 +6,12 @@ $$\forall P(z) = z + a_2 z^2 + \dots + a_n z^n \in \mathbb{C}[z]\ (a_n \neq 0, n
 
 ## Main Formally Verified Theorems (All $n \ge 2$)
 
-1. **Theorem 1 — Supporting Half-Plane Exact $1/n$ Theorem + Strict Uniqueness** ([`DualSmale/HalfPlaneTheorem.lean`](lean/DualSmale/HalfPlaneTheorem.lean)):
+0. **Fundamental Theorem of Algebra Bridge for Arbitrary `P : ℂ[X]`** ([`DualSmale/PolynomialBridge.lean`](lean/DualSmale/PolynomialBridge.lean)):
+   - `exists_invCrits_representation`: connects EVERY complex polynomial `P : ℂ[X]` with `P.natDegree = n`, `P.eval 0 = 0`, and `(derivative P).eval 0 = 1` directly to `polyFromInvCrits n w` via `Complex.isAlgClosed` (no parameterization assumption).
+   - Exports all headline theorems below literally on arbitrary `P : ℂ[X]`:
+     `dual_smale_supporting_half_plane_polynomial`, `dual_smale_zero_free_disk_polynomial`, `dual_smale_gws_critical_value_bound_polynomial`, `dual_smale_bounded_spread_polynomial`, `dual_smale_equal_modulus_polynomial`, and `dual_smale_isolated_critical_point_polynomial`.
+
+1. **Theorem 1 — Supporting Half-Plane Exact $1/n$ Theorem + Strict Uniqueness** ([`DualSmale/HalfPlaneTheorem.lean`](lean/DualSmale/HalfPlaneTheorem.lean), [`DualSmale/PolynomialBridge.lean`](lean/DualSmale/PolynomialBridge.lean)):
    If $P$ has a critical point $\zeta_j \neq 0$ such that $\operatorname{Re}(\zeta_k/\zeta_j) \ge 1$ for all $k$ (equivalently $w_k = \zeta_j/\zeta_k \in \overline{D(1/2, 1/2)}$), then $|P(\zeta_j)/\zeta_j| \ge 1/n$ for all $n \ge 2$, with strict inequality for $n \ge 3$ unless $P(z) = \frac{1 - (1 - z/\zeta_j)^n}{n/\zeta_j}$.
    - Key algebraic discovery: $n(n - 1) G_n(w) = R_n(1 - w) := \sum_{j=0}^{n-2} (n - 1 - j)(1 - w)^j$, giving a 5-line Eneström–Kakeya proof of zero-freeness on $|1 - w| \le 1$.
 

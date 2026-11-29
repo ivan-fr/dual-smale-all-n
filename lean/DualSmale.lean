@@ -10,3 +10,4 @@ import DualSmale.PolynomialReduction
 import DualSmale.HalfPlaneTheorem
 import DualSmale.UnivalentCriticalValue
 import DualSmale.IsolatedAndLocal
+import DualSmale.PolynomialBridge
