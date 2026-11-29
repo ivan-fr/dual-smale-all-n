@@ -541,4 +541,104 @@ theorem dual_smale_isolated_critical_point_polynomial {n : ℕ} (hn : 2 ≤ n) (
   rw [hquot_eq]
   exact hmain
 
+/-- **LITERAL `P : ℂ[X]` THEOREM 4 (Strict Local Minimum Around Extremal Polynomial — All `n ≥ 3`)**:
+    For EVERY degree `n ≥ 3`, EVERY polynomial `P : ℂ[X]` with `P.natDegree = n`, `P(0) = 0`,
+    `P'(0) = 1`, and ANY minimal-modulus critical point `ζ₀` (`P'(ζ₀) = 0`, `∀ ζ, P'(ζ) = 0 → ‖ζ₀‖ ≤ ‖ζ‖`)
+    whose remaining critical points lie within the explicit neighborhood `‖ζ₀ / ζ - 1‖ ≤ 1 / (8 * n^4)`:
+      1. `1 / n ≤ ‖P(ζ₀) / ζ₀‖`, and
+      2. either strictly `1 / n < ‖P(ζ₀) / ζ₀‖` or `P` is the unique extremal polynomial
+         `P(z) = (1 - (1 - ζ₀⁻¹ * z)^n) / (n * ζ₀⁻¹)`. -/
+theorem dual_smale_strict_local_minimum_polynomial {n : ℕ} (hn : 3 ≤ n) (P : ℂ[X])
+    (hdeg : P.natDegree = n)
+    (hP0 : P.eval 0 = 0)
+    (hP'0 : (derivative P).eval 0 = 1)
+    {ζ₀ : ℂ} (hcrit₀ : (derivative P).eval ζ₀ = 0)
+    (hmin : ∀ ζ : ℂ, (derivative P).eval ζ = 0 → ‖ζ₀‖ ≤ ‖ζ‖)
+    (hradius : ∀ ζ : ℂ, (derivative P).eval ζ = 0 → ‖ζ₀ / ζ - 1‖ ≤ 1 / (8 * (n : ℝ) ^ 4)) :
+    1 / (n : ℝ) ≤ ‖P.eval ζ₀ / ζ₀‖ ∧
+      ((1 / (n : ℝ) < ‖P.eval ζ₀ / ζ₀‖) ∨
+        (∀ z : ℂ, P.eval z = (1 - (1 - ζ₀⁻¹ * z) ^ n) / ((n : ℂ) * ζ₀⁻¹))) := by
+  have hζ₀_ne : ζ₀ ≠ 0 := by
+    intro h0; rw [h0] at hcrit₀; exact one_ne_zero (hP'0.symm.trans hcrit₀)
+  rcases exists_invCrits_representation (by omega : 2 ≤ n) P hdeg hP0 hP'0 with ⟨w, hw, hP⟩
+  rw [hP] at hcrit₀
+  rcases (is_crit_polyFromInvCrits_iff (by omega) w hw ζ₀).mp hcrit₀ with ⟨j₀, rfl⟩
+  set σ : Equiv.Perm (Fin (n - 1)) := Equiv.swap j₀ ⟨n - 2, by omega⟩
+  set w' : Fin (n - 1) → ℂ := fun k => w (σ k)
+  have hP' : P = polyFromInvCrits n w' := by
+    rw [hP]; exact (polyFromInvCrits_comp_equiv w σ).symm
+  have hw'last : w' ⟨n - 2, by omega⟩ = w j₀ := by simp [w', σ]
+  set u : Fin (n - 1) → ℂ := fun k => (w j₀)⁻¹ * w' k
+  have hulast : u ⟨n - 2, by omega⟩ = 1 := by
+    dsimp [u]; rw [hw'last, inv_mul_cancel₀ (hw j₀)]
+  set u_rest : Fin (n - 2) → ℂ := fun i => u ⟨i.val, by omega⟩
+  have hudisk : ∀ i : Fin (n - 2), ‖u_rest i‖ ≤ 1 := by
+    intro i
+    set k : Fin (n - 1) := σ ⟨i.val, by omega⟩
+    have hcritk : (derivative P).eval (w k)⁻¹ = 0 := by
+      rw [hP]; exact is_critical_point_inv (by omega) w k (hw k)
+    have hle := hmin (w k)⁻¹ hcritk
+    rw [norm_inv, norm_inv] at hle
+    have hwk_pos : 0 < ‖w k‖ := norm_pos_iff.mpr (hw k)
+    have hwj_pos : 0 < ‖w j₀‖ := norm_pos_iff.mpr (hw j₀)
+    dsimp [u_rest, u, w', k]
+    rw [norm_mul, norm_inv]
+    have h1 : ‖w k‖ ≤ ‖w j₀‖ := by
+      have := mul_le_mul_of_nonneg_right hle (mul_nonneg (le_of_lt hwj_pos) (le_of_lt hwk_pos))
+      have hL : ‖w j₀‖⁻¹ * (‖w j₀‖ * ‖w k‖) = ‖w k‖ := by field_simp [ne_of_gt hwj_pos]
+      have hR : ‖w k‖⁻¹ * (‖w j₀‖ * ‖w k‖) = ‖w j₀‖ := by field_simp [ne_of_gt hwk_pos]
+      linarith
+    calc ‖w j₀‖⁻¹ * ‖w k‖ ≤ ‖w j₀‖⁻¹ * ‖w j₀‖ := mul_le_mul_of_nonneg_left h1 (by positivity)
+      _ = 1 := inv_mul_cancel₀ (ne_of_gt hwj_pos)
+  have hurad : ∀ i : Fin (n - 2), ‖u_rest i - 1‖ ≤ 1 / (8 * (n : ℝ) ^ 4) := by
+    intro i
+    set k : Fin (n - 1) := σ ⟨i.val, by omega⟩
+    have hcritk : (derivative P).eval (w k)⁻¹ = 0 := by
+      rw [hP]; exact is_critical_point_inv (by omega) w k (hw k)
+    have hr := hradius (w k)⁻¹ hcritk
+    have heq : (w j₀)⁻¹ / (w k)⁻¹ = u_rest i := by
+      dsimp [u_rest, u, w', k]; rw [div_inv_eq_mul]
+    rwa [heq] at hr
+  have hquot_eq : P.eval (w j₀)⁻¹ / (w j₀)⁻¹ = P1Form n u_rest := by
+    calc P.eval (w j₀)⁻¹ / (w j₀)⁻¹
+        = (polyFromInvCrits n w').eval (w' ⟨n - 2, by omega⟩)⁻¹ / (w' ⟨n - 2, by omega⟩)⁻¹ := by
+            rw [hw'last]
+            exact congrArg (fun Q : ℂ[X] => Q.eval (w j₀)⁻¹ / (w j₀)⁻¹) hP'
+      _ = dualSmaleQuotient n w' ⟨n - 2, by omega⟩ :=
+            eval_div_eq_dualSmaleQuotient w' ⟨n - 2, by omega⟩ (by rw [hw'last]; exact hw j₀)
+      _ = dualSmaleQuotient n u ⟨n - 2, by omega⟩ :=
+            (dualSmaleQuotient_scale w' ⟨n - 2, by omega⟩ (inv_ne_zero (hw j₀))).symm
+      _ = P1Form n u_rest := dualSmaleQuotient_at_one n (by omega) u hulast
+  rw [hquot_eq]
+  have hlb_sq := dual_smale_strict_local_minimum hn u_rest hudisk hurad
+  have hlb : 1 / (n : ℝ) ≤ ‖P1Form n u_rest‖ := by
+    have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+    have h1_pos : (0 : ℝ) < ((n - 1 : ℕ) : ℝ) := by exact_mod_cast (show 0 < n - 1 by omega)
+    have h2_pos : (0 : ℝ) < ((n - 2 : ℕ) : ℝ) := by exact_mod_cast (show 0 < n - 2 by omega)
+    have hnn : 0 ≤ ((n : ℝ) / (2 * ((n - 1 : ℕ) : ℝ) ^ 2 * ((n - 2 : ℕ) : ℝ))) * (∑ k, (u_rest k).im ^ 2) +
+        (1 / (2 * ((n - 1 : ℕ) : ℝ))) * (∑ k, ((u_rest k).re - 1) ^ 2) :=
+      add_nonneg (mul_nonneg (by positivity) (Finset.sum_nonneg (fun _ _ => sq_nonneg _)))
+        (mul_nonneg (by positivity) (Finset.sum_nonneg (fun _ _ => sq_nonneg _)))
+    have hge1 : 1 ≤ ‖(n : ℂ) * P1Form n u_rest‖ := by nlinarith [norm_nonneg ((n : ℂ) * P1Form n u_rest)]
+    rw [norm_mul, Complex.norm_natCast] at hge1
+    rw [div_le_iff₀ hn_pos]; linarith
+  refine ⟨hlb, ?_⟩
+  by_cases hex : ∃ i : Fin (n - 2), u_rest i ≠ 1
+  · left; exact dual_smale_strict_local_minimum_strict hn u_rest hudisk hurad hex
+  · right
+    push Not at hex
+    have hw'_const : w' = fun _ : Fin (n - 1) => w j₀ := by
+      ext k
+      by_cases hk : k.val = n - 2
+      · have hkeq : k = ⟨n - 2, by omega⟩ := Fin.ext hk
+        rw [hkeq, hw'last]
+      · have hklt : k.val < n - 2 := by omega
+        have hu1 : (w j₀)⁻¹ * w' k = 1 := hex ⟨k.val, hklt⟩
+        calc w' k = w j₀ * ((w j₀)⁻¹ * w' k) := by rw [← mul_assoc, mul_inv_cancel₀ (hw j₀), one_mul]
+          _ = w j₀ * 1 := by rw [hu1]
+          _ = w j₀ := mul_one _
+    intro z
+    rw [hP', hw'_const, inv_inv]
+    exact polyFromInvCrits_const_eval (by omega) (w j₀) (hw j₀) z
+
 end DualSmale

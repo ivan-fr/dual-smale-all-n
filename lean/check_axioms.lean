@@ -17,6 +17,9 @@ import DualSmale
 #print axioms DualSmale.dual_smale_isolated_critical_point
 #print axioms DualSmale.dual_smale_isolated_critical_point_poly
 #print axioms DualSmale.universal_local_quadratic_lower_bound
+#print axioms DualSmale.n_mul_P1Form_shift
+#print axioms DualSmale.dual_smale_strict_local_minimum
+#print axioms DualSmale.dual_smale_strict_local_minimum_strict
 #print axioms DualSmale.exists_invCrits_representation
 #print axioms DualSmale.dual_smale_supporting_half_plane_polynomial
 #print axioms DualSmale.dual_smale_zero_free_disk_polynomial
@@ -24,3 +27,4 @@ import DualSmale
 #print axioms DualSmale.dual_smale_bounded_spread_polynomial
 #print axioms DualSmale.dual_smale_equal_modulus_polynomial
 #print axioms DualSmale.dual_smale_isolated_critical_point_polynomial
+#print axioms DualSmale.dual_smale_strict_local_minimum_polynomial
